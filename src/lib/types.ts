@@ -23,6 +23,8 @@ export interface Riff {
   /** Tiempos por compás (4 = 4/4). */
   beatsPerBar: number
   key?: string
+  /** Instrumento con que se grabó (id de lib/instruments). */
+  instrument?: string
   tags: string[]
   notes: Note[]
   /** Audio original, para compararlo al editar. Nunca sale del celular en la v1. */

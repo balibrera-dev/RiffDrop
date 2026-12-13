@@ -71,3 +71,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 .group { border-radius: var(--radius-md); overflow: hidden; }
 .empty { align-items: center; text-align: center; padding-top: var(--space-8); }
 .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Instrumento */
+.inst-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 var(--space-4); border: none; border-radius: var(--radius-md); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 15px; }
+.inst-row:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.inst-row-value { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-muted); font-size: 14px; }
+.sheet { margin: auto 0 0; width: 100%; max-width: 100%; max-height: 85vh; padding: 0; border: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--surface-raised); color: var(--ink); }
+@media (min-width: 520px) { .sheet { max-width: 480px; margin: auto auto 0; } }
+.sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+.sheet-body { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.sheet-head p { margin: 0; }
+.sheet-group { display: flex; flex-direction: column; gap: var(--space-2); }

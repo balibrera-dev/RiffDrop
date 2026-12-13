@@ -2,12 +2,14 @@
 import './workerShim'
 import * as tf from '@tensorflow/tfjs'
 import { BasicPitch, noteFramesToTime, outputToNotesPoly } from '@spotify/basic-pitch'
-import type { WorkerRequest, WorkerResponse } from './protocol'
+import type { DetectParams, DetectedNote, WorkerRequest, WorkerResponse } from './protocol'
 
 declare const self: DedicatedWorkerGlobalScope
 
 let model: BasicPitch | null = null
 let backend = ''
+// Salida del modelo de la última grabación, para recalcular notas al cambiar de instrumento.
+let last: { frames: number[][]; onsets: number[][] } | null = null
 
 function post(msg: WorkerResponse, transfer: Transferable[] = []): void {
   self.postMessage(msg, transfer)
@@ -40,6 +42,12 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       await ensureModel(msg.modelUrl)
       return
     }
+    if (msg.type === 'renote') {
+      if (!last) throw new Error('No hay una grabación para recalcular.')
+      const t0 = performance.now()
+      post({ type: 'result', id: msg.id, notes: toNotes(last.frames, last.onsets, msg.params), backend, inferenceMs: Math.round(performance.now() - t0) })
+      return
+    }
     const bp = await ensureModel(msg.modelUrl)
     const t0 = performance.now()
     const frames: number[][] = []
@@ -52,13 +60,27 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       },
       (p) => post({ type: 'progress', id: msg.id, percent: p }),
     )
-    const { onsetThreshold, frameThreshold, minNoteFrames } = msg.params
-    const events = noteFramesToTime(outputToNotesPoly(frames, onsets, onsetThreshold, frameThreshold, minNoteFrames))
-    const notes = events
-      .map((n) => ({ pitch: n.pitchMidi, start: n.startTimeSeconds, duration: n.durationSeconds, amplitude: n.amplitude }))
-      .sort((a, b) => a.start - b.start || a.pitch - b.pitch)
+    last = { frames, onsets }
+    const notes = toNotes(frames, onsets, msg.params)
     post({ type: 'result', id: msg.id, notes, backend, inferenceMs: Math.round(performance.now() - t0) })
   } catch (err) {
     post({ type: 'error', id: msg.type === 'detect' ? msg.id : undefined, message: err instanceof Error ? err.message : String(err) })
   }
+}
+
+const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12)
+
+function toNotes(frames: number[][], onsets: number[][], p: DetectParams): DetectedNote[] {
+  // outputToNotesPoly modifica las matrices al aplicar el rango: se le pasan copias.
+  // El rango usa índices truncados: +1.5 y +0.5 dejan fuera justo lo que queda fuera de [minMidi, maxMidi].
+  const f = frames.map((r) => r.slice())
+  const o = onsets.map((r) => r.slice())
+  const events = noteFramesToTime(outputToNotesPoly(
+    f, o, p.onsetThreshold, p.frameThreshold, p.minNoteFrames, true,
+    p.maxMidi != null ? midiToHz(p.maxMidi + 1.5) : null,
+    p.minMidi != null ? midiToHz(p.minMidi + 0.5) : null,
+  ))
+  return events
+    .map((n) => ({ pitch: n.pitchMidi, start: n.startTimeSeconds, duration: n.durationSeconds, amplitude: n.amplitude }))
+    .sort((a, b) => a.start - b.start || a.pitch - b.pitch)
 }
