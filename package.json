@@ -11,7 +11,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test": "node --experimental-strip-types tests/cleanup.test.ts"
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.3.1",
