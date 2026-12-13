@@ -152,7 +152,8 @@ export function RecordScreen({ settings, onSettings }:
   }
 
   if (phase.kind === 'result') {
-    return <ResultView take={phase.take} onAgain={() => setPhase({ kind: 'idle' })} />
+    return <ResultView take={phase.take} monophonic={settings.monophonic}
+      onMonophonic={(on) => onSettings({ monophonic: on })} onAgain={() => setPhase({ kind: 'idle' })} />
   }
 
   const busy = phase.kind === 'countin' || phase.kind === 'recording'

@@ -15,6 +15,15 @@ export function SettingsScreen({ settings, onChange }: { settings: Settings; onC
         </div>
       </section>
       <section>
+        <h3 className="group-title">Detección</h3>
+        <div className="group">
+          <SettingsRow label="Una nota a la vez" hint="Para melodías: deja una sola nota sonando y quita armónicos sueltos. Apágalo si tocas acordes.">
+            <Toggle label="Una nota a la vez" checked={settings.monophonic}
+              onChange={(on) => onChange({ monophonic: on })} />
+          </SettingsRow>
+        </div>
+      </section>
+      <section>
         <h3 className="group-title">Acerca de</h3>
         <div className="group">
           <SettingsRow label="Versión" hint="Fase 1: grabar y detectar">

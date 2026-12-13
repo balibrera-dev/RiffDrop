@@ -7,6 +7,8 @@ export interface Settings {
   countInBars: number
   /** Clic audible durante la grabación (mejor con audífonos). Si no, solo se ve el pulso. */
   clickWhileRecording: boolean
+  /** Limpieza para riffs de una nota a la vez (deja una sola nota sonando). */
+  monophonic: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -15,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   beatsPerBar: 4,
   countInBars: 1,
   clickWhileRecording: false,
+  monophonic: true,
 }
 
 const KEY = 'riffdrop.settings.v1'

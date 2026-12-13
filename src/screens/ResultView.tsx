@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playNotes, type Playback } from '../audio/synth'
+import { cleanNotes } from '../lib/cleanup'
 import { notesToMidi } from '../lib/midi'
 import { noteName } from '../lib/notes'
 import type { Note } from '../lib/types'
 import { Button } from '../ui/Button'
+import { Chip } from '../ui/Chip'
 import { NotesPreview } from '../ui/NotesPreview'
 
 export interface Take {
   blob: Blob
   mimeType: string
   seconds: number
+  /** Notas tal como salen de Basic Pitch, sin limpiar. */
   notes: Note[]
   bpm: number
   beatsPerBar: number
@@ -21,7 +24,10 @@ export interface Take {
  * Resultado de la fase 1: lo que sacó Basic Pitch y cuánto tardó.
  * Guardar en el catálogo llega en la fase 4; aquí solo se escucha, se mira y se descarga el .mid.
  */
-export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void }) {
+export function ResultView({ take: rawTake, monophonic, onMonophonic, onAgain }:
+  { take: Take; monophonic: boolean; onMonophonic: (on: boolean) => void; onAgain: () => void }) {
+  const notes = useMemo(() => cleanNotes(rawTake.notes, { monophonic }), [rawTake.notes, monophonic])
+  const take = useMemo(() => ({ ...rawTake, notes }), [rawTake, notes])
   const audioUrl = useMemo(() => URL.createObjectURL(take.blob), [take.blob])
   useEffect(() => () => URL.revokeObjectURL(audioUrl), [audioUrl])
   const [copied, setCopied] = useState(false)
@@ -45,7 +51,7 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
   const { stats } = take
 
   const diagnostics = [
-    `Notas: ${take.notes.length}`,
+    `Notas: ${take.notes.length} (${rawTake.notes.length} sin limpiar, ${monophonic ? 'una nota a la vez' : 'acordes'})`,
     `Audio: ${take.seconds.toFixed(1)} s (${take.source === 'mic' ? 'micrófono' : 'archivo'}, ${take.mimeType})`,
     `Preparar audio: ${stats.decodeMs} ms`,
     `Detección: ${stats.inferenceMs} ms (${(stats.inferenceMs / 1000 / Math.max(0.1, take.seconds)).toFixed(2)} s por segundo de audio)`,
@@ -56,12 +62,11 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
 
   const downloadMidi = () => {
     const bytes = notesToMidi(take.notes, take.bpm, take.beatsPerBar, 'Riff')
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `riff-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.mid`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    download(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), `riff-${stamp()}.mid`)
+  }
+  const downloadAudio = () => {
+    const ext = take.mimeType.includes('mp4') ? 'm4a' : take.mimeType.includes('ogg') ? 'ogg' : 'webm'
+    download(new Blob([take.blob], { type: 'application/octet-stream' }), `riff-${stamp()}.${ext}`)
   }
 
   return (
@@ -72,6 +77,11 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
           Detección en {(stats.inferenceMs / 1000).toFixed(1)} s · {take.seconds.toFixed(1)} s de audio
         </span>
       </header>
+
+      <div className="chips" role="group" aria-label="Tipo de riff">
+        <Chip selected={monophonic} onClick={() => onMonophonic(true)}>Una nota a la vez</Chip>
+        <Chip selected={!monophonic} onClick={() => onMonophonic(false)}>Acordes</Chip>
+      </div>
 
       {take.notes.length === 0 ? (
         <p className="notice">Prueba a grabar más cerca del piano, con más volumen o en un lugar más silencioso.</p>
@@ -87,6 +97,7 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
       <section className="card">
         <span className="section-title">Audio original</span>
         <audio controls src={audioUrl} className="audio" />
+        {take.source === 'mic' ? <Button icon="respaldo" onClick={downloadAudio}>Descargar audio</Button> : null}
       </section>
 
       {take.notes.length > 0 ? (
@@ -117,4 +128,17 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
       </div>
     </div>
   )
+}
+
+function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function stamp(): string {
+  return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')
 }
