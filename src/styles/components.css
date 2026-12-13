@@ -1,0 +1,49 @@
+/* Estilos de los componentes del sistema de diseño (project/components/bundle.css). */
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+.rd-mono { font-family: var(--font-mono); }
+.rd-btn { font: inherit; font-size: 14px; font-weight: 500; height: 48px; padding: 0 var(--space-4); border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer; }
+.rd-btn-primary { background: var(--amber); color: var(--on-amber); border: none; font-weight: 600; height: 44px; }
+.rd-btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--ink-muted); }
+.rd-btn:focus-visible, .rd-iconbtn:focus-visible, .rd-chip:focus-visible, .rd-toggle:focus-visible, .rd-rec:focus-visible, .rd-tab:focus-visible, .rd-row-value:focus-visible, .rd-step:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.rd-iconbtn { width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--radius-md); border: 1px solid var(--ink-muted); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.rd-iconbtn-round { border-radius: var(--radius-pill); }
+.rd-iconbtn svg { width: 20px; height: 20px; }
+.rd-rec-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.rd-rec { width: 112px; height: 112px; border-radius: var(--radius-pill); border: 4px solid var(--line); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.rd-rec-on { border-color: var(--rec); }
+.rd-rec-dot { width: 88px; height: 88px; border-radius: var(--radius-pill); background: var(--rec); display: block; }
+.rd-rec-stop { width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--rec); display: block; }
+.rd-rec-label { font-size: 14px; font-weight: 500; }
+.rd-toggle { width: 52px; height: 32px; flex-shrink: 0; border-radius: var(--radius-pill); border: 1px solid var(--ink-muted); background: var(--surface-raised); position: relative; padding: 0; cursor: pointer; }
+.rd-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--ink-muted); transition: left .15s; }
+.rd-toggle-on { background: var(--amber); border-color: var(--amber); }
+.rd-toggle-on .rd-toggle-knob { left: 23px; background: var(--on-amber); }
+.rd-chip { font: inherit; height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--ink-muted); background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.rd-chip-on { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.rd-tag { height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink-muted); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; }
+.rd-metro { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); max-width: 326px; }
+.rd-metro-tempo { display: flex; align-items: center; justify-content: space-between; }
+.rd-step { width: 48px; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--ink-muted); background: transparent; color: var(--ink); font-size: 24px; cursor: pointer; }
+.rd-metro-bpm { display: flex; flex-direction: column; align-items: center; }
+.rd-tempo-num { font-family: var(--font-mono); font-size: 40px; line-height: 44px; font-weight: 500; }
+.rd-tempo-unit { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.rd-metro-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.rd-beats { display: flex; gap: var(--space-2); justify-content: center; }
+.rd-beat { width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--line); display: block; }
+.rd-beat-on { background: var(--amber); }
+.rd-card { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+.rd-card-thumb { position: relative; width: 70px; height: 36px; flex-shrink: 0; background: var(--bg); border-radius: var(--radius-sm); overflow: hidden; }
+.rd-card-thumb span { position: absolute; width: 8px; height: 4px; border-radius: 2px; background: var(--amber); }
+.rd-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.rd-card-name { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-card-meta { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.rd-card-tags { display: flex; gap: var(--space-1); }
+.rd-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 6px var(--space-4); box-sizing: border-box; background: var(--surface); }
+.rd-row + .rd-row { border-top: 1px solid var(--line); }
+.rd-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rd-row-label { font-size: 15px; line-height: 20px; }
+.rd-row-hint { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.rd-row-value { font: inherit; height: 44px; border: none; background: transparent; color: var(--ink-muted); font-size: 14px; display: flex; align-items: center; gap: var(--space-1); padding: 0; cursor: pointer; }
+.rd-tabbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--surface); padding: var(--space-2) var(--space-4) var(--space-4); }
+.rd-tab { font: inherit; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); background: transparent; border: none; color: var(--ink-muted); font-size: 12px; font-weight: 500; cursor: pointer; }
+.rd-tab-on { color: var(--amber); }

@@ -1,0 +1,32 @@
+/* Tokens del sistema de diseño de RiffDrop (tema "Escenario").
+   Fuente: design system, project/tokens.json. Si cambia un valor allá, cambiarlo aquí. */
+:root {
+  --bg: #14121a;
+  --surface: #1e1b26;
+  --surface-raised: #2a2633;
+  --line: #3a3544;
+  --grid-minor: #24212c;
+  --roll-black-key: #17151e;
+  --ink: #f2eee6;
+  --ink-muted: #a9a3b3;
+  --amber: #f2b53a;
+  --on-amber: #1a1408;
+  --rec: #ff5a4e;
+
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  color-scheme: dark;
+}
