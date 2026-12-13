@@ -20,9 +20,17 @@ export interface DetectedNote {
   amplitude: number
 }
 
+/** Motor de cálculo. Para diagnóstico: ?motor=webgl|cpu|wasm y ?f16=1 en la URL. */
+export interface EngineOptions {
+  backend?: 'wasm' | 'webgl' | 'cpu'
+  forceF16?: boolean
+  /** URL base de la app, para encontrar los archivos .wasm. */
+  baseUrl?: string
+}
+
 export type WorkerRequest =
-  | { type: 'warmup'; modelUrl: string }
-  | { type: 'detect'; id: number; modelUrl: string; samples: Float32Array; params: DetectParams }
+  | { type: 'warmup'; modelUrl: string; engine?: EngineOptions }
+  | { type: 'detect'; id: number; modelUrl: string; samples: Float32Array; params: DetectParams; engine?: EngineOptions }
   /** Recalcula las notas de la última detección con otros parámetros, sin volver a pasar el modelo. */
   | { type: 'renote'; id: number; params: DetectParams }
 

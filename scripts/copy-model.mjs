@@ -1,11 +1,19 @@
-// Copia el modelo de Basic Pitch (Apache-2.0) desde node_modules a public/, para servirlo junto a la app.
+// Copia a public/ los archivos que la app sirve junto al código:
+// el modelo de Basic Pitch (Apache-2.0) y el motor WebAssembly de TensorFlow.js (Apache-2.0).
 import { cpSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const from = join(root, 'node_modules/@spotify/basic-pitch/model')
-const to = join(root, 'public/models/basic-pitch')
-mkdirSync(to, { recursive: true })
-cpSync(from, to, { recursive: true })
-console.log('Modelo de Basic Pitch copiado a public/models/basic-pitch')
+const nm = join(root, 'node_modules')
+
+const model = join(root, 'public/models/basic-pitch')
+mkdirSync(model, { recursive: true })
+cpSync(join(nm, '@spotify/basic-pitch/model'), model, { recursive: true })
+
+const wasm = join(root, 'public/tfjs-wasm')
+mkdirSync(wasm, { recursive: true })
+for (const f of ['tfjs-backend-wasm.wasm', 'tfjs-backend-wasm-simd.wasm', 'tfjs-backend-wasm-threaded-simd.wasm']) {
+  cpSync(join(nm, '@tensorflow/tfjs-backend-wasm/dist', f), join(wasm, f))
+}
+console.log('Modelo de Basic Pitch y motor WebAssembly copiados a public/')
