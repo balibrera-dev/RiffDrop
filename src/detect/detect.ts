@@ -35,6 +35,19 @@ export function detectNotes(
   onProgress?: (percent: number) => void,
   params: DetectParams = DEFAULT_PARAMS,
 ): Promise<DetectionResult> {
+  const copy = samples.slice()
+  return request((id) => ({ msg: { type: 'detect', id, modelUrl: MODEL_URL, samples: copy, params }, transfer: [copy.buffer] }), onProgress)
+}
+
+/** Recalcula las notas de la última detección con otra sensibilidad (al cambiar de instrumento). Es casi instantáneo. */
+export function renoteLast(params: DetectParams): Promise<DetectionResult> {
+  return request((id) => ({ msg: { type: 'renote', id, params }, transfer: [] }))
+}
+
+function request(
+  build: (id: number) => { msg: WorkerRequest; transfer: Transferable[] },
+  onProgress?: (percent: number) => void,
+): Promise<DetectionResult> {
   const w = getWorker()
   const id = nextId++
   return new Promise((resolve, reject) => {
@@ -62,7 +75,7 @@ export function detectNotes(
       }
     }
     w.addEventListener('message', onMessage)
-    const copy = samples.slice()
-    w.postMessage({ type: 'detect', id, modelUrl: MODEL_URL, samples: copy, params } satisfies WorkerRequest, [copy.buffer])
+    const { msg, transfer } = build(id)
+    w.postMessage(msg, transfer)
   })
 }

@@ -9,6 +9,8 @@ export interface Settings {
   clickWhileRecording: boolean
   /** Limpieza para riffs de una nota a la vez (deja una sola nota sonando). */
   monophonic: boolean
+  /** Instrumento elegido (id de lib/instruments). */
+  instrument: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countInBars: 1,
   clickWhileRecording: false,
   monophonic: true,
+  instrument: 'piano',
 }
 
 const KEY = 'riffdrop.settings.v1'

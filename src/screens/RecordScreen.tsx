@@ -4,9 +4,11 @@ import { MetronomeEngine } from '../audio/metronome'
 import { Recorder, openMic } from '../audio/recorder'
 import { toModelAudio } from '../audio/resample'
 import { detectNotes, warmUpDetector } from '../detect/detect'
+import { detectParamsFor, getInstrument } from '../lib/instruments'
 import type { Settings } from '../lib/settings'
 import type { Note } from '../lib/types'
 import { BeatDots } from '../ui/BeatDots'
+import { InstrumentRow, InstrumentSheet } from '../ui/InstrumentPicker'
 import { Metronome } from '../ui/Metronome'
 import { RecordButton } from '../ui/RecordButton'
 import { Waveform } from '../ui/Waveform'
@@ -26,6 +28,7 @@ export function RecordScreen({ settings, onSettings }:
   { settings: Settings; onSettings: (patch: Partial<Settings>) => void }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [elapsed, setElapsed] = useState(0)
+  const [picking, setPicking] = useState(false)
   const engine = useMemo(() => new MetronomeEngine(), [])
   const recorder = useRef<Recorder | null>(null)
   const [liveRec, setLiveRec] = useState<Recorder | null>(null)
@@ -60,12 +63,13 @@ export function RecordScreen({ settings, onSettings }:
       const { samples, seconds } = await toModelAudio(blob)
       const decodeMs = Math.round(performance.now() - t0)
       setPhase({ kind: 'processing', step: 'detect', percent: 0 })
-      const result = await detectNotes(samples, (p) => setPhase({ kind: 'processing', step: 'detect', percent: p }))
+      const inst = getInstrument(settingsAtTake.instrument)
+      const result = await detectNotes(samples, (p) => setPhase({ kind: 'processing', step: 'detect', percent: p }), detectParamsFor(inst))
       const notes: Note[] = result.notes
       setPhase({
         kind: 'result',
         take: {
-          blob, mimeType, seconds, notes, source,
+          blob, mimeType, seconds, notes, source, instrument: inst.id,
           bpm: settingsAtTake.bpm,
           beatsPerBar: settingsAtTake.beatsPerBar,
           stats: { decodeMs, inferenceMs: result.inferenceMs, modelLoadMs: result.modelLoadMs, backend: result.backend },
@@ -153,7 +157,10 @@ export function RecordScreen({ settings, onSettings }:
 
   if (phase.kind === 'result') {
     return <ResultView take={phase.take} monophonic={settings.monophonic}
-      onMonophonic={(on) => onSettings({ monophonic: on })} onAgain={() => setPhase({ kind: 'idle' })} />
+      onMonophonic={(on) => onSettings({ monophonic: on })}
+      onTakeChange={(take) => setPhase({ kind: 'result', take })}
+      onInstrument={(id) => onSettings({ instrument: id })}
+      onAgain={() => setPhase({ kind: 'idle' })} />
   }
 
   const busy = phase.kind === 'countin' || phase.kind === 'recording'
@@ -161,11 +168,14 @@ export function RecordScreen({ settings, onSettings }:
     <div className="screen record">
       {phase.kind === 'idle' || phase.kind === 'error' ? (
         <>
+          <InstrumentRow value={settings.instrument} onOpen={() => setPicking(true)} />
           <Metronome settings={settings} onChange={onSettings} />
+          {picking ? <InstrumentSheet value={settings.instrument} onClose={() => setPicking(false)}
+            onPick={(id) => onSettings({ instrument: id })} /> : null}
           {phase.kind === 'error' ? <p className="notice" role="alert">{phase.message}</p> : null}
           <div className="record-center">
             <RecordButton onClick={() => void start()} />
-            <p className="hint">Graba cerca del piano y en silencio. Una nota a la vez da el mejor resultado.</p>
+            <p className="hint">Graba cerca del instrumento y en silencio. Una nota a la vez da el mejor resultado.</p>
             <button type="button" className="link-btn" onClick={() => fileInput.current?.click()}>
               Probar con un archivo de audio
             </button>
