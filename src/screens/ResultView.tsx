@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { playNotes, type Playback } from '../audio/synth'
 import { notesToMidi } from '../lib/midi'
 import { noteName } from '../lib/notes'
 import type { Note } from '../lib/types'
@@ -24,6 +25,23 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
   const audioUrl = useMemo(() => URL.createObjectURL(take.blob), [take.blob])
   useEffect(() => () => URL.revokeObjectURL(audioUrl), [audioUrl])
   const [copied, setCopied] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const playback = useRef<Playback | null>(null)
+  useEffect(() => () => playback.current?.stop(), [])
+
+  const togglePlay = () => {
+    if (playback.current) {
+      playback.current.stop()
+      return
+    }
+    const p = playNotes(take.notes)
+    playback.current = p
+    setPlaying(true)
+    void p.done.then(() => {
+      if (playback.current === p) playback.current = null
+      setPlaying(false)
+    })
+  }
   const { stats } = take
 
   const diagnostics = [
@@ -38,7 +56,7 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
 
   const downloadMidi = () => {
     const bytes = notesToMidi(take.notes, take.bpm, take.beatsPerBar, 'Riff')
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'audio/midi' }))
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }))
     const a = document.createElement('a')
     a.href = url
     a.download = `riff-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.mid`
@@ -58,7 +76,12 @@ export function ResultView({ take, onAgain }: { take: Take; onAgain: () => void 
       {take.notes.length === 0 ? (
         <p className="notice">Prueba a grabar más cerca del piano, con más volumen o en un lugar más silencioso.</p>
       ) : (
-        <NotesPreview notes={take.notes} seconds={take.seconds} bpm={take.bpm} beatsPerBar={take.beatsPerBar} />
+        <>
+          <NotesPreview notes={take.notes} seconds={take.seconds} bpm={take.bpm} beatsPerBar={take.beatsPerBar} />
+          <Button icon={playing ? 'detener' : 'reproducir'} onClick={togglePlay}>
+            {playing ? 'Detener' : 'Escuchar notas'}
+          </Button>
+        </>
       )}
 
       <section className="card">
