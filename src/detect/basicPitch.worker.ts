@@ -1,8 +1,9 @@
 /// <reference lib="webworker" />
 import './workerShim'
 import * as tf from '@tensorflow/tfjs'
+import { setWasmPaths } from '@tensorflow/tfjs-backend-wasm'
 import { BasicPitch, noteFramesToTime, outputToNotesPoly } from '@spotify/basic-pitch'
-import type { DetectParams, DetectedNote, WorkerRequest, WorkerResponse } from './protocol'
+import type { DetectParams, EngineOptions, DetectedNote, WorkerRequest, WorkerResponse } from './protocol'
 
 declare const self: DedicatedWorkerGlobalScope
 
@@ -15,11 +16,14 @@ function post(msg: WorkerResponse, transfer: Transferable[] = []): void {
   self.postMessage(msg, transfer)
 }
 
-async function ensureModel(modelUrl: string): Promise<BasicPitch> {
+async function ensureModel(modelUrl: string, engine: EngineOptions = {}): Promise<BasicPitch> {
   if (model) return model
   const t0 = performance.now()
-  // WebGL (la GPU del celular) si se puede; si no, el procesador.
-  for (const name of ['webgl', 'cpu']) {
+  if (engine.forceF16) tf.env().set('WEBGL_FORCE_F16_TEXTURES', true)
+  setWasmPaths(new URL('tfjs-wasm/', engine.baseUrl ?? self.location.origin + '/').href)
+  // WebAssembly por defecto: da el mismo resultado en cualquier celular. La GPU (WebGL) es más
+  // rápida en algunos, pero en otros calcula con poca precisión y saca notas equivocadas.
+  for (const name of engine.backend ? [engine.backend] : ['wasm', 'webgl', 'cpu']) {
     try {
       if (await tf.setBackend(name)) break
     } catch {
@@ -39,7 +43,7 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   const msg = e.data
   try {
     if (msg.type === 'warmup') {
-      await ensureModel(msg.modelUrl)
+      await ensureModel(msg.modelUrl, msg.engine)
       return
     }
     if (msg.type === 'renote') {
@@ -48,7 +52,7 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       post({ type: 'result', id: msg.id, notes: toNotes(last.frames, last.onsets, msg.params), backend, inferenceMs: Math.round(performance.now() - t0) })
       return
     }
-    const bp = await ensureModel(msg.modelUrl)
+    const bp = await ensureModel(msg.modelUrl, msg.engine)
     const t0 = performance.now()
     const frames: number[][] = []
     const onsets: number[][] = []

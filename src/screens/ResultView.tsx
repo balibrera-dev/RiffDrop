@@ -83,7 +83,7 @@ export function ResultView({ take: rawTake, monophonic, onMonophonic, onTakeChan
     `Preparar audio: ${stats.decodeMs} ms`,
     `Detección: ${stats.inferenceMs} ms (${(stats.inferenceMs / 1000 / Math.max(0.1, take.seconds)).toFixed(2)} s por segundo de audio)`,
     stats.modelLoadMs != null ? `Carga del modelo: ${stats.modelLoadMs} ms` : null,
-    `Motor: ${stats.backend === 'webgl' ? 'GPU (WebGL)' : stats.backend}`,
+    `Motor: ${stats.backend === 'webgl' ? 'GPU (WebGL)' : stats.backend === 'wasm' ? 'WebAssembly' : stats.backend}`,
     `Navegador: ${navigator.userAgent}`,
   ].filter(Boolean).join('\n')
 

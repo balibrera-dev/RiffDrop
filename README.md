@@ -22,7 +22,7 @@ npm run build     # compila en dist/
 npm run lint
 ```
 
-El modelo de Basic Pitch se copia de `node_modules` a `public/models/` antes de `dev` y `build` (`scripts/copy-model.mjs`).
+El modelo de Basic Pitch y el motor WebAssembly de TensorFlow.js se copian de `node_modules` a `public/` antes de `dev` y `build` (`scripts/copy-model.mjs`). Para diagnosticar el motor: `?motor=webgl`, `?motor=cpu` o `?f16=1` en la URL.
 
 El micrófono solo funciona con `https` o en `localhost`. Para probar en el celular, lo más simple es la URL de Cloudflare (abajo).
 
@@ -41,7 +41,7 @@ La v1 es solo archivos estáticos (`wrangler.jsonc`). Para publicar desde GitHub
 ```
 src/
   audio/      metrónomo (reloj de Web Audio), micrófono y grabación, conversión a 22 050 Hz
-  detect/     Basic Pitch en un Web Worker (TensorFlow.js con WebGL)
+  detect/     Basic Pitch en un Web Worker (TensorFlow.js con WebAssembly)
   lib/        tipos de datos (Riff, Note), nombres de notas, exportar .mid, ajustes
   screens/    Grabar, resultado, Catálogo, Ajustes
   ui/         componentes del sistema de diseño

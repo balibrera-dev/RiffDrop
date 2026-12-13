@@ -25,4 +25,5 @@ dist-ssr
 
 # Modelo de Basic Pitch: se copia desde node_modules al instalar
 public/models/
+public/tfjs-wasm/
 .wrangler/
